@@ -1,6 +1,6 @@
 {
   "name": "endor-transitive-test",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Package firewall test harness. Wrapper that transitively depends on endor-firewall-test@1.0.0 (intentional test malware package).",
   "main": "index.js",
   "files": [
