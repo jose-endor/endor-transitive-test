@@ -16,13 +16,13 @@ Test harness for package firewalls (e.g. Endor Labs Package Firewall). A tester 
 .
 ├── package.json     # the published package
 ├── index.js         # the only file shipped (package.json "files")
-├── README.md        # consumer + maintainer instructions
+├── README.md        # public-facing: what it is, why, how to test
 ├── VULNS.md         # VULN tags (JSON can't hold comments)
 ├── CONTEXT.md       # this file
 ├── Dockerfile       # sandboxed tester install (non-root, --ignore-scripts)
 └── .gitignore       # excludes .npmrc, lockfiles, node_modules
 ```
-No helper scripts; publishing is done by hand with `npm publish` (see README).
+No helper scripts; publishing is done by hand with `npm publish` (see Publishing below).
 
 This repo lives at `<workspace>/pfw/endor-transitive-test/`. The parent `pfw/` holds the
 local-only firewall `.npmrc` (jose-demo tenant), outside the repo, so it can never be
@@ -42,6 +42,24 @@ committed or picked up by `npm publish`.
 - Host installs of this package are avoided (Endor malware policy hook + workspace rule);
   testing happens in the Docker container.
 
+## Publishing (maintainer)
+Run from this folder. The firewall `.npmrc` lives in the parent `pfw/` dir, so it is not
+picked up here.
+```sh
+npm whoami
+npm config get registry          # must be https://registry.npmjs.org/
+npm view endor-transitive-test   # E404 means the name is free
+npm publish --dry-run            # expect: index.js, package.json, README.md
+npm publish --access public      # OTP prompt if 2FA is on
+```
+- npm versions are immutable; a bad 1.0.0 means shipping 1.0.1.
+- npm or scanners may flag a package that depends on known malware; the README states it is
+  an intentional test harness.
+
+## Git / GitHub
+- Repo: `jose-endor/endor-transitive-test`. Commit with the GitHub noreply email
+  (`<id>+jose-endor@users.noreply.github.com`) or pushes are rejected (GH007).
+
 ## Open items
-- Confirm `endor-transitive-test` is free on npm (`npm view endor-transitive-test`).
-- Add `repository` field after the GitHub repo exists (see README).
+- Confirm `endor-transitive-test` is free on npm.
+- Add `repository` field to `package.json` once the repo is pushed.

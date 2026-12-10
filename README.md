@@ -1,55 +1,50 @@
 # endor-transitive-test
 
-Test harness for package firewalls. Installing this wrapper package pulls in
-`endor-firewall-test@1.0.0` (an Endor Labs test malware package) as a transitive dependency.
+A tiny npm package for testing whether your package firewall or scanner catches
+**malware hidden in a transitive dependency**.
+
+It contains no malicious code. Its only job is to depend on
+[`endor-firewall-test@1.0.0`](https://www.npmjs.com/package/endor-firewall-test),
+a package Endor Labs publishes as test malware. You install this one; the flagged one
+arrives indirectly.
 
 ```
-endor-transitive-test          <- what you install
-└─ endor-firewall-test@1.0.0   # VULN: Malicious Package
+endor-transitive-test          <- you install this
+└─ endor-firewall-test@1.0.0   <- flagged as malware; you never asked for it
 ```
 
-> Intentional test harness. It contains no malicious code of its own; the only
-> "bad" part is the dependency on a known test malware package, used to verify
-> that a package firewall blocks it.
+## Why
 
-## Test it (as a consumer)
+Most firewalls block a direct `npm i <bad-package>`. The harder case is a clean-looking
+package that pulls a bad one in underneath. This reproduces that case with one command.
 
-1. Point npm at your package firewall (your own `.npmrc` / registry config).
-2. Install with a clean cache so the firewall is actually consulted:
+## Try it
+
+Point npm at the firewall or scanner you want to test, then install with a clean cache
+so the registry is actually consulted:
 
 ```sh
 mkdir t && cd t && npm init -y
 npm i endor-transitive-test --cache "$(mktemp -d)"
 ```
 
-Expected: a firewall with malware blocking should block/fail on `endor-firewall-test`
-even though you never asked for it directly. Check the tree with
-`npm ls endor-firewall-test --all`.
+| Result | Meaning |
+|--------|---------|
+| Install blocked or fails on `endor-firewall-test` | Transitive malware blocking works |
+| Install succeeds | The transitive dependency got through; check your policy |
 
-Safer: use the included `Dockerfile` (non-root, `--ignore-scripts`):
+`npm ls endor-firewall-test --all` shows where it sits in the tree.
+
+## Run it somewhere disposable
+
+The test package is flagged malware, so try it in a throwaway container:
 
 ```sh
 docker build --no-cache -t endor-transitive-test .
-# or route through your firewall with your own npmrc:
-docker build --no-cache --secret id=npmrc,src=$HOME/.npmrc -t endor-transitive-test .
 docker run --rm endor-transitive-test
 ```
 
-## Publish (maintainer)
-
-This repo root is the package; what you see here is what ships (only `index.js` plus
-`package.json`/README, per the `files` field).
-
-```sh
-npm whoami                         # logged in?
-npm config get registry            # must be https://registry.npmjs.org/
-npm publish --dry-run              # check the file list
-npm publish --access public        # real publish (OTP prompt if 2FA is on)
-```
-
-Keep any firewall `.npmrc` outside this repo (e.g. in the parent dir); a project-level
-`.npmrc` would redirect the publish.
-
-Files: `VULNS.md` (vuln tags), `CONTEXT.md` (project state).
+To route that install through your own firewall, pass your npmrc:
+`docker build --no-cache --secret id=npmrc,src=$HOME/.npmrc -t endor-transitive-test .`
 
 # VULN: Malicious Package — see `VULNS.md`
