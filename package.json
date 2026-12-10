@@ -3,10 +3,21 @@
   "version": "1.0.0",
   "description": "Package firewall test harness. Wrapper that transitively depends on endor-firewall-test@1.0.0 (intentional test malware package).",
   "main": "index.js",
-  "files": ["index.js"],
+  "files": [
+    "index.js"
+  ],
   "license": "MIT",
-  "keywords": ["package-firewall", "transitive", "test", "endor-labs"],
+  "keywords": [
+    "package-firewall",
+    "transitive",
+    "test",
+    "endor-labs"
+  ],
   "dependencies": {
     "endor-firewall-test": "1.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jose-endor/endor-transitive-test.git"
   }
 }
